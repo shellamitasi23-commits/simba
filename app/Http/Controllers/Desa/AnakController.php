@@ -18,9 +18,7 @@ class AnakController extends Controller
 
     public function create()
     {
-        $ibus = Warga::where('jenis_kelamin', 'P')
-            ->orderBy('nama')
-            ->get();
+        $ibus = Warga::orderBy('nama')->get();
 
         return view('desa.anak.create', compact('ibus'));
     }
@@ -28,13 +26,13 @@ class AnakController extends Controller
     public function store(Request $request)
     {
         $request->validate([
-            'warga_id'       => 'required|exists:wargas,id',
-            'nik'            => 'nullable|digits:16',
-            'nama'           => 'required|string|max:255',
-            'jenis_kelamin'  => 'required|in:L,P',
-            'tempat_lahir'   => 'required|string|max:255',
-            'tanggal_lahir'  => 'required|date',
-            'anak_ke'        => 'required|integer|min:1',
+            'warga_id' => 'required|exists:wargas,id',
+            'nik' => 'nullable|digits:16',
+            'nama' => 'required|string|max:255',
+            'jenis_kelamin' => 'required|in:L,P',
+            'tempat_lahir' => 'required|string|max:255',
+            'tanggal_lahir' => 'required|date',
+            'anak_ke' => 'required|integer|min:1',
         ]);
 
         Anak::create($request->all());
@@ -46,9 +44,7 @@ class AnakController extends Controller
 
     public function edit(Anak $anak)
     {
-        $ibus = Warga::where('jenis_kelamin', 'P')
-            ->orderBy('nama')
-            ->get();
+        $ibus = Warga::orderBy('nama')->get();
 
         return view('desa.anak.edit', compact('anak', 'ibus'));
     }
@@ -56,13 +52,13 @@ class AnakController extends Controller
     public function update(Request $request, Anak $anak)
     {
         $request->validate([
-            'warga_id'       => 'required|exists:wargas,id',
-            'nik'            => 'nullable|digits:16',
-            'nama'           => 'required|string|max:255',
-            'jenis_kelamin'  => 'required|in:L,P',
-            'tempat_lahir'   => 'required|string|max:255',
-            'tanggal_lahir'  => 'required|date',
-            'anak_ke'        => 'required|integer|min:1',
+            'warga_id' => 'required|exists:wargas,id',
+            'nik' => 'nullable|digits:16',
+            'nama' => 'required|string|max:255',
+            'jenis_kelamin' => 'required|in:L,P',
+            'tempat_lahir' => 'required|string|max:255',
+            'tanggal_lahir' => 'required|date',
+            'anak_ke' => 'required|integer|min:1',
         ]);
 
         $anak->update($request->all());

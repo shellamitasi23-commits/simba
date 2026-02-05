@@ -29,90 +29,79 @@ Route::post('/logout', [LoginController::class, 'logout'])->name('logout');
 Route::middleware(['auth', 'role:bidan'])->group(function () {
     Route::get('/bidan/dashboard', [BidanDashboard::class, 'index'])
         ->name('bidan.dashboard');
+
     Route::resource('kms-ibu', KmsIbuController::class);
     Route::resource('kms-anak', KmsAnakController::class);
 
-    Route::get('/bidan/warga', [WargaController::class, 'index'])
-        ->name('bidan.warga.index');
+    Route::resource('warga', WargaController::class)->names('bidan.warga');
+    Route::resource('anak', AnakController::class)->names('bidan.anak');
 
-    Route::get('/bidan/anak', [AnakController::class, 'index'])
-        ->name('bidan.anak.index');
+    Route::get('/bidan/anak', [AnakController::class, 'index'])->name('bidan.anak.index');
     Route::resource('artikel', ArtikelKesehatanController::class);
 
-    Route::get('/bidan/anak/{anak}/grafik', [AnakController::class, 'grafik'])
-        ->name('bidan.anak.grafik');
-
-    Route::get('/bidan/anak/{anak}/cetak', [AnakController::class, 'cetak'])
-        ->name('bidan.anak.cetak');
-    Route::get('/bidan/warga/{warga}/grafik', [WargaController::class, 'grafik'])
-        ->name('bidan.warga.grafik');
+    // Fitur Cetak & Grafik Bidan
+    Route::prefix('bidan')->name('bidan.')->group(function () {
+        Route::get('/anak/{anak}/grafik', [AnakController::class, 'grafik'])->name('anak.grafik');
+        Route::get('/anak/{anak}/cetak', [AnakController::class, 'cetak'])->name('anak.cetak');
+        Route::get('/warga/{warga}/grafik', [WargaController::class, 'grafik'])->name('warga.grafik');
+    });
 });
 
 // ====================== PETUGAS DESA ROUTES ======================
-Route::middleware(['auth', 'role:petugas_desa'])
+Route::middleware(['auth', 'role:petugas_desa,bidan'])
     ->prefix('desa')
     ->name('desa.')
     ->group(function () {
 
-        Route::get('/dashboard', [DesaDashboard::class, 'index'])
-            ->name('dashboard');
+        Route::get('/dashboard', [DesaDashboard::class, 'index'])->name('dashboard');
 
-        // MASTER DATA
+        // Master Data
         Route::resource('/warga', WargaController::class);
         Route::resource('/anak', AnakController::class);
 
-        // ================= JADWAL POSYANDU =================
-        Route::resource(
-            'jadwal-posyandu',
-            JadwalPosyanduController::class
-        );
+        // Jadwal Posyandu & Kehadiran
+        Route::resource('jadwal-posyandu', JadwalPosyanduController::class);
+        Route::get('jadwal-posyandu-rekap', [KehadiranPosyanduController::class, 'rekapBulanan'])->name('jadwal-posyandu.rekap');
+        Route::post('jadwal-posyandu/{jadwal}/kehadiran', [KehadiranPosyanduController::class, 'store'])->name('jadwal-posyandu.kehadiran.store');
 
-        // Rekap kehadiran bulanan
-        Route::get(
-            'jadwal-posyandu-rekap',
-            [KehadiranPosyanduController::class, 'rekapBulanan']
-        )->name('jadwal-posyandu.rekap');
-
-        // Input kehadiran per jadwal
-        Route::post(
-            'jadwal-posyandu/{jadwal}/kehadiran',
-            [KehadiranPosyanduController::class, 'store']
-        )->name('jadwal-posyandu.kehadiran.store');
-
-        Route::get('/anak/{anak}/grafik', [AnakController::class, 'grafik'])
-            ->name('anak.grafik');
-
-        Route::get('/anak/{anak}/cetak', [AnakController::class, 'cetak'])
-            ->name('anak.cetak');
-        Route::get('/warga/{warga}/grafik', [WargaController::class, 'grafik'])
-            ->name('warga.grafik');
+        // Grafik & Cetak (Akses Petugas)
+        Route::get('/anak/{anak}/grafik', [AnakController::class, 'grafik'])->name('anak.grafik');
+        Route::get('/anak/{anak}/cetak', [AnakController::class, 'cetak'])->name('anak.cetak');
+        Route::get('/warga/{warga}/grafik', [WargaController::class, 'grafik'])->name('warga.grafik');
     });
-
-// ====================== USER ROUTES ======================
+// ====================== USER ROUTES (WARGA) ======================
 Route::middleware(['auth', 'role:user'])
     ->prefix('user')
     ->name('user.')
     ->group(function () {
 
-        // Dashboard - Menampilkan beberapa artikel terbaru
-        Route::get('/dashboard', [UserDashboard::class, 'index'])
-            ->name('dashboard');
+        // Dashboard & Jadwal
+        Route::get('/dashboard', [UserDashboard::class, 'index'])->name('dashboard');
+        Route::get('/jadwal', [UserDashboard::class, 'jadwalIndex'])->name('jadwal.index');
 
-        // Halaman daftar semua artikel
-        Route::get('/artikel', [UserDashboard::class, 'artikelIndex'])
-            ->name('artikel.index');
+        // Artikel Kesehatan
+        Route::prefix('artikel')->name('artikel.')->group(function () {
+            Route::get('/', [UserDashboard::class, 'artikelIndex'])->name('index');
+            Route::get('/{id}', [UserDashboard::class, 'show'])->name('show');
+        });
 
-        // Detail artikel
-        Route::get('/artikel/{id}', [UserDashboard::class, 'show'])
-            ->name('artikel.show');
+        // Grafik Kesehatan (Sistem Pencarian/Lookup)
+        Route::prefix('grafik')->name('grafik.')->group(function () {
 
-        // ================= CHATBOT ROUTES =================
-        Route::post('/chatbot/send', [ChatbotController::class, 'sendMessage'])
-            ->name('chatbot.send');
+            // 1. Grafik Anak
+            Route::get('/anak', [UserDashboard::class, 'daftarAnak'])->name('anak.list');
+            Route::get('/anak/{id}', [UserDashboard::class, 'grafikAnakShow'])->name('anak.show');
 
-        Route::get('/chatbot/history', [ChatbotController::class, 'getHistory'])
-            ->name('chatbot.history');
+            // 2. Grafik Ibu (INI YANG HILANG/SALAH SEBELUMNYA)
+            // Pastikan nama route-nya 'ibu.list' agar sesuai dengan dashboard
+            Route::get('/ibu', [UserDashboard::class, 'daftarIbu'])->name('ibu.list'); // <<< PERBAIKAN PENTING
+            Route::get('/ibu/{id}', [UserDashboard::class, 'grafikIbuShow'])->name('ibu.show');
+        });
 
-        Route::delete('/chatbot/history', [ChatbotController::class, 'clearHistory'])
-            ->name('chatbot.clear');
+        // Layanan Chatbot AI
+        Route::prefix('chatbot')->name('chatbot.')->group(function () {
+            Route::post('/send', [ChatbotController::class, 'sendMessage'])->name('send');
+            Route::get('/history', [ChatbotController::class, 'getHistory'])->name('history');
+            Route::delete('/history', [ChatbotController::class, 'clearHistory'])->name('clear');
+        });
     });

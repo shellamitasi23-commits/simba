@@ -15,7 +15,6 @@ return new class extends Migration
             $table->id();
             $table->string('nik', 16)->unique();
             $table->string('nama');
-            $table->enum('jenis_kelamin', ['L', 'P']);
             $table->string('tempat_lahir');
             $table->date('tanggal_lahir');
             $table->text('alamat');
@@ -26,7 +25,7 @@ return new class extends Migration
             $table->string('kabupaten');
             $table->string('provinsi');
             $table->string('no_hp')->nullable();
-            $table->enum('status', ['aktif', 'pindah', 'meninggal'])->default('aktif');
+            $table->enum('status', ['aktif', 'pindah', 'hamil'])->default('aktif');
             $table->timestamps();
         });
     }

@@ -39,15 +39,6 @@
                         </div>
 
                         <div class="form-group">
-                            <label>Jenis Kelamin</label>
-                            <select name="jenis_kelamin" class="form-control" required>
-                                <option value="">- Pilih -</option>
-                                <option value="L">Laki-laki</option>
-                                <option value="P">Perempuan</option>
-                            </select>
-                        </div>
-
-                        <div class="form-group">
                             <label>Tempat Lahir</label>
                             <input type="text" name="tempat_lahir" class="form-control" required>
                         </div>
@@ -103,7 +94,7 @@
                             <select name="status" class="form-control">
                                 <option value="aktif">Aktif</option>
                                 <option value="pindah">Pindah</option>
-                                <option value="meninggal">Meninggal</option>
+                                <option value="hamil">hamil</option>
                             </select>
                         </div>
 

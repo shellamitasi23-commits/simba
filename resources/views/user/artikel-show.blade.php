@@ -1,76 +1,83 @@
 @extends('welcome')
 
-@section('title', 'Detail Artikel')
+@section('title', 'Artikel Kesehatan')
 
 @section('content')
     <section class="section">
         <div class="section-header">
-            <h1>Detail Artikel</h1>
+            <h1>Artikel Kesehatan</h1>
             <div class="section-header-breadcrumb">
                 <div class="breadcrumb-item">
                     <a href="{{ route('user.dashboard') }}">Dashboard</a>
                 </div>
-                <div class="breadcrumb-item">
-                    <a href="{{ route('user.artikel.index') }}">Artikel Kesehatan</a>
-                </div>
-                <div class="breadcrumb-item active">Detail</div>
+                <div class="breadcrumb-item active">Artikel Kesehatan</div>
             </div>
         </div>
 
-        <div class="row">
-            <div class="col-12">
-                <div class="card">
-                    <div class="card-body">
-                        {{-- Judul Artikel --}}
-                        <h2 class="mb-3">{{ $artikel->judul }}</h2>
+        <div class="card">
+            <div class="card-header">
+                <h4>Daftar Artikel Kesehatan</h4>
+            </div>
 
-                        {{-- Info Tanggal --}}
-                        <div class="mb-4">
-                            <span class="badge badge-primary">
-                                <i class="fas fa-calendar"></i>
-                                {{ \Carbon\Carbon::parse($artikel->published_at)->format('d F Y') }}
-                            </span>
-                        </div>
+            <div class="card-body">
+                <div class="row">
+                    @forelse ($artikel as $item)
+                        <div class="col-md-4 col-sm-6 mb-4">
+                            <div class="card card-primary h-100">
+                                {{-- Foto Artikel --}}
+                                @if($item->foto)
+                                    <img src="{{ asset('storage/' . $item->foto) }}"
+                                         class="card-img-top"
+                                         alt="{{ $item->judul }}"
+                                         style="height: 200px; object-fit: cover;">
+                                @else
+                                    <div class="card-img-top bg-light d-flex align-items-center justify-content-center"
+                                         style="height: 200px;">
+                                        <i class="fas fa-image fa-3x text-muted"></i>
+                                    </div>
+                                @endif
 
-                        {{-- Foto Artikel --}}
-                        @if($artikel->foto)
-                            <div class="mb-4 text-center">
-                                <img src="{{ asset('storage/' . $artikel->foto) }}"
-                                     alt="{{ $artikel->judul }}"
-                                     class="img-fluid rounded shadow-sm"
-                                     style="max-height: 500px; width: auto;">
+                                <div class="card-body d-flex flex-column">
+                                    <h6 class="font-weight-bold">
+                                        {{ $item->judul }}
+                                    </h6>
+
+                                    <div class="mb-2">
+                                        <small class="text-muted">
+                                            <i class="fas fa-calendar"></i>
+                                            {{ \Carbon\Carbon::parse($item->published_at)->format('d M Y') }}
+                                        </small>
+                                    </div>
+
+                                    <p class="flex-grow-1">
+                                        {{ Str::limit(strip_tags($item->konten), 120) }}
+                                    </p>
+
+                                    <div class="mt-auto">
+                                        <a href="{{ route('user.artikel.show', $item->id) }}"
+                                           class="btn btn-sm btn-outline-primary btn-block">
+                                            <i class="fas fa-book-reader"></i> Baca Selengkapnya
+                                        </a>
+                                    </div>
+                                </div>
                             </div>
-                        @endif
-
-                        {{-- Konten Artikel --}}
-                        <div class="artikel-content">
-                            {!! nl2br(e($artikel->konten)) !!}
                         </div>
-
-                        {{-- Tombol Kembali --}}
-                        <div class="mt-4">
-                            <a href="{{ route('user.artikel.index') }}" class="btn btn-secondary">
-                                <i class="fas fa-arrow-left"></i> Kembali ke Daftar Artikel
-                            </a>
+                    @empty
+                        <div class="col-12">
+                            <div class="alert alert-info text-center">
+                                <i class="fas fa-info-circle"></i>
+                                Belum ada artikel kesehatan yang dipublikasikan
+                            </div>
                         </div>
-                    </div>
+                    @endforelse
                 </div>
             </div>
+
+            @if($artikel->hasPages())
+                <div class="card-footer text-right">
+                    {{ $artikel->links() }}
+                </div>
+            @endif
         </div>
     </section>
 @endsection
-
-@push('styles')
-<style>
-    .artikel-content {
-        font-size: 16px;
-        line-height: 1.8;
-        text-align: justify;
-        color: #333;
-    }
-
-    .artikel-content p {
-        margin-bottom: 1rem;
-    }
-</style>
-@endpush

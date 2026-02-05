@@ -23,20 +23,19 @@ class WargaController extends Controller
     public function store(Request $request)
     {
         $request->validate([
-            'nik'            => 'required|digits:16|unique:wargas,nik',
-            'nama'           => 'required|string|max:255',
-            'jenis_kelamin'  => 'required|in:L,P',
-            'tempat_lahir'   => 'required|string|max:255',
-            'tanggal_lahir'  => 'required|date',
-            'alamat'         => 'required|string',
-            'rt'             => 'required|string|max:5',
-            'rw'             => 'required|string|max:5',
-            'desa'           => 'required|string|max:255',
-            'kecamatan'      => 'required|string|max:255',
-            'kabupaten'      => 'required|string|max:255',
-            'provinsi'       => 'required|string|max:255',
-            'no_hp'          => 'nullable|string|max:20',
-            'status'         => 'required|in:aktif,pindah,meninggal',
+            'nik' => 'required|digits:16|unique:wargas,nik',
+            'nama' => 'required|string|max:255',
+            'tempat_lahir' => 'required|string|max:255',
+            'tanggal_lahir' => 'required|date',
+            'alamat' => 'required|string',
+            'rt' => 'required|string|max:5',
+            'rw' => 'required|string|max:5',
+            'desa' => 'required|string|max:255',
+            'kecamatan' => 'required|string|max:255',
+            'kabupaten' => 'required|string|max:255',
+            'provinsi' => 'required|string|max:255',
+            'no_hp' => 'nullable|string|max:20',
+            'status' => 'required|in:aktif,pindah,hamil',
         ]);
 
         Warga::create($request->all());
@@ -54,20 +53,19 @@ class WargaController extends Controller
     public function update(Request $request, Warga $warga)
     {
         $request->validate([
-            'nik'            => 'required|digits:16|unique:wargas,nik,' . $warga->id,
-            'nama'           => 'required|string|max:255',
-            'jenis_kelamin'  => 'required|in:L,P',
-            'tempat_lahir'   => 'required|string|max:255',
-            'tanggal_lahir'  => 'required|date',
-            'alamat'         => 'required|string',
-            'rt'             => 'required|string|max:5',
-            'rw'             => 'required|string|max:5',
-            'desa'           => 'required|string|max:255',
-            'kecamatan'      => 'required|string|max:255',
-            'kabupaten'      => 'required|string|max:255',
-            'provinsi'       => 'required|string|max:255',
-            'no_hp'          => 'nullable|string|max:20',
-            'status'         => 'required|in:aktif,pindah,meninggal',
+            'nik' => 'required|digits:16|unique:wargas,nik,' . $warga->id,
+            'nama' => 'required|string|max:255',
+            'tempat_lahir' => 'required|string|max:255',
+            'tanggal_lahir' => 'required|date',
+            'alamat' => 'required|string',
+            'rt' => 'required|string|max:5',
+            'rw' => 'required|string|max:5',
+            'desa' => 'required|string|max:255',
+            'kecamatan' => 'required|string|max:255',
+            'kabupaten' => 'required|string|max:255',
+            'provinsi' => 'required|string|max:255',
+            'no_hp' => 'nullable|string|max:20',
+            'status' => 'required|in:aktif,pindah,meninggal',
         ]);
 
         $warga->update($request->all());
@@ -88,9 +86,11 @@ class WargaController extends Controller
 
     public function grafik($id)
     {
-        $warga = Warga::with(['kmsIbu' => function ($q) {
-            $q->orderBy('tanggal_pemeriksaan');
-        }])->findOrFail($id);
+        $warga = Warga::with([
+            'kmsIbu' => function ($q) {
+                $q->orderBy('tanggal_pemeriksaan');
+            }
+        ])->findOrFail($id);
 
         return view('desa.warga.grafik', compact('warga'));
     }

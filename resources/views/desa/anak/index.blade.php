@@ -6,11 +6,11 @@
     <section class="section">
         <div class="section-header">
             <h1>Data Anak</h1>
-            <div class="section-header-button">
-                <a href="{{ route('desa.anak.create') }}" class="btn btn-primary">
-                    <i class="fas fa-plus"></i> Tambah Anak
-                </a>
-            </div>
+           <div class="section-header-button">
+    <a href="{{ route('desa.anak.create') }}" class="btn btn-primary">
+        <i class="fas fa-plus"></i> Tambah Data Anak
+    </a>
+</div>
         </div>
         @if (session('success'))
             <div class="alert alert-success">{{ session('success') }}</div>
@@ -52,44 +52,33 @@
                                     <td>{{ $item->jenis_kelamin == 'L' ? 'Laki-laki' : 'Perempuan' }}</td>
                                     <td>{{ \Carbon\Carbon::parse($item->tanggal_lahir)->format('d-m-Y') }}</td>
                                     <td>{{ $item->anak_ke }}</td>
-                                    <td>
-                                        <a href="{{ route('desa.anak.edit', $item->id) }}" class="btn btn-sm btn-warning">
-                                            Edit
-                                        </a>
-                                        @if (auth()->user()->role === 'bidan')
-                                            <a href="{{ auth()->user()->role === 'bidan'
-                                                ? route('bidan.anak.grafik', $item->id)
-                                                : route('desa.anak.grafik', $item->id) }}"
-                                                class="btn btn-sm btn-info">
+                                    <td class="text-nowrap" style="width: 250px;">
+                                        <div class="d-flex align-items-center">
+                                            <a href="{{ route('desa.anak.edit', $item->id) }}" class="btn btn-warning btn-sm mr-2" data-toggle="tooltip" title="Edit">
+                                                <i class="fas fa-edit"></i> Edit
+                                            </a>
+
+                                            {{-- Kita gunakan prefix 'desa' atau 'bidan' tergantung siapa yang login --}}
+                                            @php
+                                                $routePrefix = auth()->user()->role === 'bidan' ? 'bidan' : 'desa';
+                                            @endphp
+
+                                            <a href="{{ route($routePrefix . '.anak.grafik', $item->id) }}" class="btn btn-info btn-sm mr-2" data-toggle="tooltip" title="Lihat Grafik">
                                                 <i class="fas fa-chart-line"></i> Grafik
                                             </a>
 
-                                            <a href="{{ auth()->user()->role === 'bidan'
-                                                ? route('bidan.anak.cetak', $item->id)
-                                                : route('desa.anak.cetak', $item->id) }}"
-                                                class="btn btn-sm btn-success">
+                                            <a href="{{ route($routePrefix . '.anak.cetak', $item->id) }}" class="btn btn-success btn-sm mr-2" data-toggle="tooltip" title="Cetak KMS" target="_blank">
                                                 <i class="fas fa-print"></i> Cetak
-                                            </a>
-                                        @endif
-                                        @if (auth()->user()->role === 'desa')
-                                            <a href="{{ route('desa.anak.grafik', $item->id) }}"
-                                                class="btn btn-sm btn-info">
-                                                <i class="fas fa-chart-line"></i> Grafik
                                             </a>
 
-                                            <a href="{{ route('desa.anak.cetak', $item->id) }}"
-                                                class="btn btn-sm btn-success">
-                                                <i class="fas fa-print"></i> Cetak
-                                            </a>
-                                        @endif
-                                        <form action="{{ route('desa.anak.destroy', $item->id) }}" method="POST"
-                                            class="d-inline" onsubmit="return confirm('Hapus data ini?')">
-                                            @csrf
-                                            @method('DELETE')
-                                            <button class="btn btn-sm btn-danger">
-                                                Hapus
-                                            </button>
-                                        </form>
+                                            <form action="{{ route('desa.anak.destroy', $item->id) }}" method="POST" class="d-inline m-0" onsubmit="return confirm('Hapus data anak ini?')">
+                                                @csrf
+                                                @method('DELETE')
+                                                <button class="btn btn-danger btn-sm" data-toggle="tooltip" title="Hapus">
+                                                    <i class="fas fa-trash"></i> Hapus
+                                                </button>
+                                            </form>
+                                        </div>
                                     </td>
                                 </tr>
                             @empty

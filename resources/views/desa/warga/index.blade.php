@@ -29,7 +29,6 @@
                                     <th>No</th>
                                     <th>NIK</th>
                                     <th>Nama</th>
-                                    <th>JK</th>
                                     <th>TTL</th>
                                     <th>Alamat</th>
                                     <th>Status</th>
@@ -42,7 +41,6 @@
                                         <td>{{ $loop->iteration }}</td>
                                         <td>{{ $warga->nik }}</td>
                                         <td>{{ $warga->nama }}</td>
-                                        <td>{{ $warga->jenis_kelamin }}</td>
                                         <td>{{ $warga->tempat_lahir }}, {{ $warga->tanggal_lahir }}</td>
                                         <td>
                                             {{ $warga->alamat }},

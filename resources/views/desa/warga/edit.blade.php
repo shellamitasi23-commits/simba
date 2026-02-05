@@ -31,21 +31,6 @@
                             required>
                     </div>
 
-                    {{-- Jenis Kelamin --}}
-                    <div class="form-group">
-                        <label>Jenis Kelamin</label>
-                        <select name="jenis_kelamin" class="form-control" required>
-                            <option value="L"
-                                {{ old('jenis_kelamin', $warga->jenis_kelamin) == 'L' ? 'selected' : '' }}>
-                                Laki-laki
-                            </option>
-                            <option value="P"
-                                {{ old('jenis_kelamin', $warga->jenis_kelamin) == 'P' ? 'selected' : '' }}>
-                                Perempuan
-                            </option>
-                        </select>
-                    </div>
-
                     {{-- Tempat Lahir --}}
                     <div class="form-group">
                         <label>Tempat Lahir</label>

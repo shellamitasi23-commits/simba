@@ -65,7 +65,7 @@ class KmsIbuController extends Controller
 
     public function edit(KmsIbu $kmsIbu)
     {
-        $ibu = Warga::where('jenis_kelamin', 'P')->get();
+        $ibu = Warga::all();
         return view('kms_ibu.edit', compact('kmsIbu', 'ibu'));
     }
 

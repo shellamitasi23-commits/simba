@@ -20,4 +20,9 @@ class Anak extends Model
     {
         return $this->belongsTo(Warga::class, 'warga_id');
     }
+    public function kms()
+    {
+        // Sesuaikan 'anak_id' dengan nama kolom foreign key di tabel kms_anaks
+        return $this->hasMany(KmsAnak::class, 'anak_id');
+    }
 }
